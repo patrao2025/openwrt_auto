@@ -1,14 +1,18 @@
 #!/bin/sh
 # ============================================
-# Categoria: Proteção
+# Categoria: Protecao
 # Subcategoria: Senha
 # Classificação: Indispensável
 # FUNÇÃO: bloqueio-senha
 # Arquivo: Protecao-Senha-bloqueio-senha.sh
-# Descrição: Bloqueia senha padrão e passa o bastao pro proximo
+# Descrição: Bloqueia login por senha e passa o bastao pro proximo
 # ============================================
 
-AZUL="\033[44m\033[37m"
+# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
+ID_VERIFICAR="/etc/senha-bloqueada"
+
+# --- AZUL VIVO NOVO ---
+AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
 CIANO="\033[1;36m"
@@ -22,21 +26,21 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - PROTECAO / SENHA $RESET_COR"
 echo "=================================================="
-echo "Bloqueando senha padrao e pedindo senha nova..."
+echo "Bloqueando login por senha..."
+printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Descomente a linha abaixo se quiser trocar a senha na hora:
-# passwd root
-touch "$DIR/senha-bloqueada"
-echo "[OK] Senha padrao bloqueada. Troque com: passwd root"
-echo "[OK] Marcado em: $DIR/senha-bloqueada"
+# Trava a senha do root
+passwd -l root
+touch "$ID_VERIFICAR"
+echo "[OK] Senha bloqueada, arquivo criado em: $ID_VERIFICAR"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
 # --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
 echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
-sh "$(dirname "$0")/instalar-tudo.sh" --proximo
+sh "$DIR/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
