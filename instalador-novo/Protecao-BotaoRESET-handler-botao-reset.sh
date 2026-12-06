@@ -1,15 +1,18 @@
 #!/bin/sh
 # ============================================
 # Categoria: Proteção
-# Subcategoria: Botão RESET
+# Subcategoria: Botao RESET
 # Classificação: Indispensável
 # FUNÇÃO: handler-botao-reset
 # Arquivo: Protecao-BotaoRESET-handler-botao-reset.sh
-# Descrição: Confirma RESET e passa o bastao pro proximo
+# Descrição: Protege botao RESET e passa o bastao pro proximo
 # ============================================
 
-# Cores estilo instalação antiga do Windows
-AZUL="\033[44m\033[37m"
+# --- ID FISICO: É AQUI QUE O instalar-tudo.sh VAI OLHAR ---
+ID_VERIFICAR="/etc/rc.button/reset"
+
+# --- AZUL VIVO NOVO ---
+AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
 CIANO="\033[1;36m"
@@ -23,26 +26,27 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - PROTECAO / BOTAO RESET $RESET_COR"
 echo "=================================================="
+echo "Protegendo botao RESET..."
+printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-if [ "$BUTTON" = "reset" ] && [ "$ACTION" = "pressed" ]; then
-  if [ -f "$DIR/aguardando-reset" ]; then
-    touch "$DIR/reset-confirmado"
-    logger "RESET confirmado - Protecao / Botao RESET"
-    echo "RESET confirmado."
-  else
-    echo "Botao RESET pressionado, mas sem aguardando-reset."
-  fi
-else
-  echo "Handler do botao RESET instalado. Aguardando pressionar o botao."
-fi
+# Cria o handler fisico que é o meu ID
+cat > "$ID_VERIFICAR" <<'EOF'
+#!/bin/sh
+# Botao RESET protegido: nao reseta mais sozinho
+# Coloque aqui sua regra, ex: logger "Botao RESET pressionado - ignorado"
+logger "Botao RESET pressionado - protegido"
+exit 0
+EOF
+chmod +x "$ID_VERIFICAR"
+echo "[OK] Handler criado em: $ID_VERIFICAR"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
 # --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
 echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
-sh "$(dirname "$0")/instalar-tudo.sh" --proximo
+sh "$DIR/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
