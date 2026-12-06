@@ -5,10 +5,14 @@
 # Classificação: Indispensável
 # FUNÇÃO: registro-acessos
 # Arquivo: Logs-Acesso-registro-acessos.sh
-# Descrição: Cria log de acessos e passa o bastao pro proximo
+# Descrição: Cria pasta de logs de acesso e passa o bastao pro proximo
 # ============================================
 
-AZUL="\033[44m\033[37m"
+# --- ID FISICO: É A PASTA QUE ELE CRIA NA MEMORIA ---
+ID_VERIFICAR="/var/log/acessos"
+
+# --- AZUL VIVO NOVO ---
+AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
 CIANO="\033[1;36m"
@@ -22,20 +26,21 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - LOGS / ACESSO $RESET_COR"
 echo "=================================================="
-echo "Criando arquivo de registro de acessos..."
+echo "Criando pasta de logs de acesso..."
+printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-touch "$DIR/acessos.log"
-echo "[OK] Criado: $DIR/acessos.log"
-# Aqui voce pode colocar sua regra de log depois
-# Exemplo: echo "$(date) - Acesso registrado" >> "$DIR/acessos.log"
+# Cria a pasta fisica na memoria que é o meu ID
+mkdir -p "$ID_VERIFICAR"
+touch "$ID_VERIFICAR/acessos.log"
+echo "[OK] Pasta criada em: $ID_VERIFICAR"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
 # --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
 echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
-sh "$(dirname "$0")/instalar-tudo.sh" --proximo
+sh "$DIR/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
