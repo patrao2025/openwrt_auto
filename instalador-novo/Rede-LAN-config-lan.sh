@@ -29,13 +29,42 @@ echo "=================================================="
 echo "Configurando LAN..."
 printf "%b" "$RESET_COR"
 
+# --- PERGUNTA PRO USUARIO QUAL É A REDE PREFERIDA DELE ---
+echo ""
+echo "$CIANO Qual vai ser a rede preferida? $RESET_COR"
+echo ""
+echo "Exemplo: 192.168.1.1 / 192.168.0.1 / 10.0.0.1"
+echo ""
+printf "Digite o IP da LAN [padrao: 192.168.1.1]: "
+read IP_LAN
+# Se apertar Enter, usa o padrao
+if [ -z "$IP_LAN" ]; then
+  IP_LAN="192.168.1.1"
+fi
+
+printf "Digite a mascara [padrao: 255.255.255.0]: "
+read MASCARA_LAN
+if [ -z "$MASCARA_LAN" ]; then
+  MASCARA_LAN="255.255.255.0"
+fi
+
+echo ""
+echo "Voce escolheu: IP=$IP_LAN / Mascara=$MASCARA_LAN"
+echo "Confirmar? [s/n, padrao: s]: "
+read CONFIRMA
+if [ "$CONFIRMA" = "n" ] || [ "$CONFIRMA" = "N" ]; then
+  echo "Cancelado pelo usuario. Mantendo configuracao atual."
+  exit 0
+fi
+
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Configura a LAN de verdade no arquivo do sistema
-uci set network.lan.ipaddr='192.168.1.1'
-uci set network.lan.netmask='255.255.255.0'
+# Configura a LAN de verdade com a escolha do usuario
+uci set network.lan.ipaddr="$IP_LAN"
+uci set network.lan.netmask="$MASCARA_LAN"
 uci commit network
 /etc/init.d/network restart
 echo "[OK] LAN configurada em: $ID_VERIFICAR"
+echo "[OK] IP escolhido pelo usuario: $IP_LAN"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
