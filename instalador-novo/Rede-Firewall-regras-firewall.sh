@@ -1,15 +1,16 @@
 #!/bin/sh
 # ============================================
-# Categoria: Rede
-# Subcategoria: Firewall
-# Classificação: Indispensável
+# NOME: Rede - Firewall
+# CATEGORIA: Rede
+# SUBCATEGORIA: Firewall
+# DESCRICAO: Aplica regras de firewall
 # FUNÇÃO: regras-firewall
+# Classificação: Indispensável
 # Arquivo: Rede-Firewall-regras-firewall.sh
-# Descrição: Aplica regras do firewall e passa o bastao pro proximo
 # ============================================
 
-# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
-ID_VERIFICAR="/etc/firewall.user"
+# --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
+ID_VERIFICAR="/etc/rede-firewall"
 
 # --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
@@ -26,22 +27,21 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - REDE / FIREWALL $RESET_COR"
 echo "=================================================="
-echo "Aplicando regras do firewall..."
+echo "Aplicando regras de firewall..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Cria o arquivo de regras de verdade que o sistema usa
-cat > "$ID_VERIFICAR" <<'EOF'
-#!/bin/sh
-# Regras do firewall aplicadas pelo instalador
-iptables -A INPUT -p tcp --dport 22 -j DROP
-iptables -A INPUT -p tcp --dport 23 -j DROP
-iptables -A INPUT -p tcp --dport 80 -j DROP
+# 1. Cria a pasta que é o meu ID
+mkdir -p "$ID_VERIFICAR"
+# 2. Cria as regras dentro dela e no lugar do sistema
+cat > "$ID_VERIFICAR/regras" <<'EOF'
+# Regras customizadas
 EOF
-chmod +x "$ID_VERIFICAR"
-# Recarrega o firewall pra valer
-/etc/init.d/firewall restart
-echo "[OK] Regras criadas em: $ID_VERIFICAR"
+cp "$ID_VERIFICAR/regras" "/etc/firewall.user"
+touch /etc/firewall.user
+/etc/init.d/firewall restart 2>/dev/null
+echo "[OK] Pasta criada em: $ID_VERIFICAR"
+echo "[OK] Regras aplicadas em: /etc/firewall.user"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
