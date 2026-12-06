@@ -73,6 +73,9 @@ case "$ESCOLHA" in
     echo "Nenhuma instalacao agora. Registro salvo em $LOG_EXECUTADOS"
     ;;
 esac
+# --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
+echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
+sh "$(dirname "$0")/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
