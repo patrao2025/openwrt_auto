@@ -8,7 +8,11 @@
 # Descrição: Atualiza sistema e passa o bastao pro proximo
 # ============================================
 
-AZUL="\033[44m\033[37m"
+# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
+ID_VERIFICAR="/etc/sistema-atualizado"
+
+# --- AZUL VIVO NOVO ---
+AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
 CIANO="\033[1;36m"
@@ -23,20 +27,21 @@ echo "=================================================="
 echo "$AMARELO INSTALACAO - SISTEMA / ATUALIZACAO $RESET_COR"
 echo "=================================================="
 echo "Atualizando sistema..."
+printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Coloque suas regras aqui. Exemplos:
-# opkg update && opkg upgrade
-touch "$DIR/sistema-atualizado"
-echo "[OK] Sistema atualizado."
-echo "[OK] Marcado em: $DIR/sistema-atualizado"
+# Atualiza o sistema de verdade
+opkg update
+opkg upgrade
+touch "$ID_VERIFICAR"
+echo "[OK] Sistema atualizado, arquivo criado em: $ID_VERIFICAR"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
 # --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
 echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
-sh "$(dirname "$0")/instalar-tudo.sh" --proximo
+sh "$DIR/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
