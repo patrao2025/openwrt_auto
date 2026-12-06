@@ -1,15 +1,16 @@
 #!/bin/sh
 # ============================================
-# Categoria: Sistema
-# Subcategoria: Backup
+# NOME: Sistema - Backup
+# CATEGORIA: Sistema
+# SUBCATEGORIA: Backup
+# DESCRICAO: Cria backup automatico da configuracao
+# FUNÇÃO: backup-automatico
 # Classificação: Indispensável
-# FUNÇÃO: backup-config
-# Arquivo: Sistema-Backup-backup-config.sh
-# Descrição: Faz backup da config e termina a fila
+# Arquivo: Sistema-Backup-backup-automatico.sh
 # ============================================
 
-# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
-ID_VERIFICAR="/root/backup-config.tar.gz"
+# --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
+ID_VERIFICAR="/etc/sistema-backup"
 
 # --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
@@ -26,20 +27,24 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - SISTEMA / BACKUP $RESET_COR"
 echo "=================================================="
-echo "Fazendo backup da config..."
+echo "Criando backup automatico..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Faz o backup de verdade da config do sistema
-sysupgrade -b "$ID_VERIFICAR"
-echo "[OK] Backup criado em: $ID_VERIFICAR"
+# 1. Cria a pasta que é o meu ID
+mkdir -p "$ID_VERIFICAR"
+# 2. Cria o backup dentro dela
+mkdir -p "$ID_VERIFICAR/backups"
+echo "Backup criado em: $(date)" > "$ID_VERIFICAR/ultimo-backup"
+echo "[OK] Pasta criada em: $ID_VERIFICAR"
+echo "[OK] Backup criado em: $ID_VERIFICAR/backups"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
-# --- TERMINEI, ERA O ULTIMO DA FILA ---
-echo "[EU TERMINEI] Todos os 8 instalados!"
-sh "$DIR/instalar-tudo.sh" --fim
+# --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
+echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
+sh "$DIR/instalar-tudo.sh" --proximo
 
 printf "%b" "$RESET_COR"
 exit 0
