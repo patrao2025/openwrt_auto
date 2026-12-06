@@ -1,120 +1,119 @@
 #!/bin/sh
-# ============================================
-# Arquivo: instalar-tudo.sh
-# Descrição: Controla os 9, escaneia ID físico e faz revezamento
-# ============================================
+# Arquivo: instalar-tudo.sh - AUTO-DETECTA + PAGINAÇÃO
 
-# --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
-CIANO="\033[1;36m"
-BRANCO="\033[0;37m"
-VERMELHO="\033[1;31m"
 RESET_COR="\033[0m"
 
 DIR=$(dirname "$0")
-FILA="$DIR/fila.txt"
+cd "$DIR" || exit 1
 
-# --- FUNCAO: Descobre o ID de dentro do script ---
 pegar_id() {
-  # Pega o que está entre as aspas de ID_VERIFICAR="..."
-  grep 'ID_VERIFICAR=' "$1" | head -n 1 | cut -d'"' -f2
+  grep '^ID_VERIFICAR=' "$1" | head -n 1 | cut -d'"' -f2
 }
 
-# --- FUNCAO: Mostra as 2 colunas ---
-mostrar_tela() {
+# Conta quantos blocos tem
+TOTAL=0
+for F in *.sh; do
+  [ "$F" = "instalar-tudo.sh" ] && continue
+  ID=$(pegar_id "$F")
+  [ -z "$ID" ] && continue
+  TOTAL=$((TOTAL + 1))
+done
+
+# Se passou de 10, pergunta como listar
+PAGINA=1000
+if [ "$TOTAL" -gt 10 ] && [ "$1" != "--proximo" ] && [ "$1" != "--fim" ]; then
   printf "%b" "$AZUL"
   clear
   echo "=================================================="
-  echo "$AMARELO INSTALADOR - ESCANEANDO ID FISICO $RESET_COR"
+  echo "Tem $TOTAL itens. Como quer listar?"
+  echo "1 - de 10 em 10"
+  echo "2 - de 50 em 50"
+  echo "3 - de 100 em 100"
+  echo "4 - todos de uma vez"
   echo "=================================================="
   printf "%b" "$RESET_COR"
-  echo ""
-  echo "$AMARELO PENDENTES                      | JA INSTALADOS $RESET_COR"
-  echo "-------------------------------|-------------------------------"
+  read ESCOLHA
+  case "$ESCOLHA" in
+    1) PAGINA=10 ;;
+    2) PAGINA=50 ;;
+    3) PAGINA=100 ;;
+    *) PAGINA=1000 ;;
+  esac
+  echo "$PAGINA" > /tmp/pagina_instalador.txt
+else
+  if [ -f /tmp/pagina_instalador.txt ]; then
+    PAGINA=$(cat /tmp/pagina_instalador.txt)
+  fi
+fi
 
-  for SCRIPT in "$DIR"/*.sh; do
-    NOME=$(basename "$SCRIPT")
-    [ "$NOME" = "instalar-tudo.sh" ] && continue
-    ID=$(pegar_id "$SCRIPT")
-
-    if [ -n "$ID" ] && [ -e "$ID" ]; then
-      # Achou o arquivo fisico = instalado de verdade
-      printf "%b                               | [X] %s\n" "$VERDE" "$NOME"
+mostrar() {
+  printf "%b" "$AZUL"
+  clear
+  echo "=================================================="
+  echo "$AMARELO INSTALADOR - $TOTAL ITENS $RESET_COR"
+  echo "=================================================="
+  echo "PENDENTE                          | JÁ INSTALADO"
+  echo "----------------------------------|------------------"
+  CONT=0
+  PAG=1
+  for F in *.sh; do
+    [ "$F" = "instalar-tudo.sh" ] && continue
+    ID=$(pegar_id "$F")
+    [ -z "$ID" ] && continue
+    CONT=$((CONT + 1))
+    if [ -e "$ID" ]; then
+      printf "%-33s | %s INSTALADO\n" "" "$F"
     else
-      printf "%b[ ] %s |\n" "$BRANCO" "$NOME"
+      printf "%-33s | \n" "$F"
+    fi
+    # Quebra de pagina
+    if [ $((CONT % PAGINA)) -eq 0 ] && [ "$CONT" -lt "$TOTAL" ]; then
+      echo "---- Pagina $PAG de $TOTAL - Aperte ENTER pra continuar ----"
+      read PAUSA
+      PAG=$((PAG + 1))
+      clear
+      echo "=================================================="
+      echo "PENDENTE                          | JÁ INSTALADO"
+      echo "----------------------------------|------------------"
     fi
   done
-  echo "-------------------------------|-------------------------------"
-  echo ""
+  echo "=================================================="
+  printf "%b" "$RESET_COR"
 }
 
-# --- MODO BASTAO: --proximo ---
 if [ "$1" = "--proximo" ]; then
-  # Pega o proximo pendente da fila
-  PROXIMO=$(head -n 1 "$FILA" 2>/dev/null)
-  # Tira ele da fila
-  tail -n +2 "$FILA" 2>/dev/null > "$FILA.tmp" && mv "$FILA.tmp" "$FILA"
-
-  if [ -z "$PROXIMO" ]; then
-    echo ""
-    echo "$VERDE TODOS INSTALADOS! FIM DA FILA! $RESET_COR"
-    exit 0
-  fi
-
-  # Antes de instalar, confere o ID de novo, se já existir pula
-  ID_PROX=$(pegar_id "$DIR/$PROXIMO")
-  if [ -n "$ID_PROX" ] && [ -e "$ID_PROX" ]; then
-    echo "[PULOU] $PROXIMO ja existe em $ID_PROX, indo pro proximo..."
-    sh "$0" --proximo
-    exit 0
-  fi
-
-  sh "$DIR/$PROXIMO"
+  for F in *.sh; do
+    [ "$F" = "instalar-tudo.sh" ] && continue
+    ID=$(pegar_id "$F")
+    [ -z "$ID" ] && continue
+    if [ ! -e "$ID" ]; then
+      mostrar
+      echo "Rodando proximo: $F"
+      sleep 1
+      sh "$DIR/$F"
+      exit 0
+    fi
+  done
+  mostrar
+  echo "$VERDE Todos instalados! $RESET_COR"
   exit 0
 fi
 
-# --- MODO NORMAL: Primeira tela ---
-mostrar_tela
-echo "$CIANO Quer instalar os pendentes da esquerda? $RESET_COR"
-echo "[T] Todos  [P] Pontual com [*] em lote  [N] Nenhum agora"
-printf "Escolha: "
-read ESCOLHA
+if [ "$1" = "--fim" ]; then
+  mostrar
+  echo "$VERDE Todos instalados! Fim da fila. $RESET_COR"
+  exit 0
+fi
 
-# Monta a fila só com quem NÃO tem ID fisico
-> "$FILA"
-case "$ESCOLHA" in
-  T|t)
-    for SCRIPT in "$DIR"/*.sh; do
-      NOME=$(basename "$SCRIPT")
-      [ "$NOME" = "instalar-tudo.sh" ] && continue
-      ID=$(pegar_id "$SCRIPT")
-      # So entra na fila se o arquivo fisico NAO existir
-      if [ -z "$ID" ] || [ ! -e "$ID" ]; then
-        echo "$NOME" >> "$FILA"
-      fi
-    done
-    ;;
-  P|p)
-    echo "Digite com [*] na frente, um por linha. Linha vazia termina."
-    echo "Exemplo: [*]Rede-Firewall-regras-firewall.sh"
-    while true; do
-      printf "Marcar: "
-      read MARCADO
-      [ -z "$MARCADO" ] && break
-      NOME_LIMPO=$(echo "$MARCADO" | sed 's/^\[\*\]//; s/^\*//')
-      [ -f "$DIR/$NOME_LIMPO" ] && echo "$NOME_LIMPO" >> "$FILA"
-    done
-    ;;
-  *)
-    echo "Nenhuma instalacao agora."
-    rm -f "$FILA"
-    exit 0
-    ;;
-esac
-
-# Começa o revezamento
-sh "$0" --proximo
-printf "%b" "$RESET_COR"
+mostrar
+echo "Digite o nome do arquivo para instalar, ou 0 para instalar todos:"
+read NUM
+if [ "$NUM" = "0" ]; then
+  sh "$DIR/instalar-tudo.sh" --proximo
+else
+  sh "$DIR/$NUM"
+fi
 exit 0
