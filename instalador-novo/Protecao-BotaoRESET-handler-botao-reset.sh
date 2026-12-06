@@ -3,7 +3,7 @@
 # NOME: Protecao - Botao RESET
 # CATEGORIA: Protecao
 # SUBCATEGORIA: BotaoRESET
-# DESCRICAO: Protege o botão RESET contra reset acidental
+# DESCRICAO: Protege o botao RESET contra reset acidental
 # FUNÇÃO: handler-botao-reset
 # Classificação: Indispensável
 # Arquivo: Protecao-BotaoRESET-handler-botao-reset.sh

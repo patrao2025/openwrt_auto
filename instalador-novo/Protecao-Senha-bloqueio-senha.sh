@@ -3,7 +3,7 @@
 # NOME: Protecao - Senha
 # CATEGORIA: Protecao
 # SUBCATEGORIA: Senha
-# DESCRICAO: Bloqueia senha fraca ou padrão
+# DESCRICAO: Bloqueia senha fraca ou padrao
 # FUNÇÃO: bloqueio-senha
 # Classificação: Indispensável
 # Arquivo: Protecao-Senha-bloqueio-senha.sh
