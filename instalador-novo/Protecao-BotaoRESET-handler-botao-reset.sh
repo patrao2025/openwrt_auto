@@ -8,8 +8,8 @@
 # Descrição: Protege botao RESET e passa o bastao pro proximo
 # ============================================
 
-# --- ID FISICO: É AQUI QUE O instalar-tudo.sh VAI OLHAR ---
-ID_VERIFICAR="/etc/rc.button/reset"
+# --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
+ID_VERIFICAR="/etc/protecao-botao-reset"
 
 # --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
@@ -30,16 +30,20 @@ echo "Protegendo botao RESET..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Cria o handler fisico que é o meu ID
-cat > "$ID_VERIFICAR" <<'EOF'
+# 1. Cria a pasta que é o meu ID
+mkdir -p "$ID_VERIFICAR"
+# 2. Cria o handler de verdade dentro dela e no lugar do sistema
+cat > "$ID_VERIFICAR/reset" <<'EOF'
 #!/bin/sh
 # Botao RESET protegido: nao reseta mais sozinho
-# Coloque aqui sua regra, ex: logger "Botao RESET pressionado - ignorado"
 logger "Botao RESET pressionado - protegido"
 exit 0
 EOF
-chmod +x "$ID_VERIFICAR"
-echo "[OK] Handler criado em: $ID_VERIFICAR"
+chmod +x "$ID_VERIFICAR/reset"
+cp "$ID_VERIFICAR/reset" "/etc/rc.button/reset"
+chmod +x "/etc/rc.button/reset"
+echo "[OK] Pasta criada em: $ID_VERIFICAR"
+echo "[OK] Handler instalado em: /etc/rc.button/reset"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
