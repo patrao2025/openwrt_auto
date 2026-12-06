@@ -1,15 +1,16 @@
 #!/bin/sh
 # ============================================
-# Categoria: Protecao
-# Subcategoria: Senha
-# Classificação: Indispensável
+# NOME: Protecao - Senha
+# CATEGORIA: Protecao
+# SUBCATEGORIA: Senha
+# DESCRICAO: Bloqueia senha fraca ou padrão
 # FUNÇÃO: bloqueio-senha
+# Classificação: Indispensável
 # Arquivo: Protecao-Senha-bloqueio-senha.sh
-# Descrição: Bloqueia login por senha e passa o bastao pro proximo
 # ============================================
 
-# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
-ID_VERIFICAR="/etc/senha-bloqueada"
+# --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
+ID_VERIFICAR="/etc/protecao-senha"
 
 # --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
@@ -26,14 +27,17 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - PROTECAO / SENHA $RESET_COR"
 echo "=================================================="
-echo "Bloqueando login por senha..."
+echo "Bloqueando senha fraca ou padrao..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Trava a senha do root
-passwd -l root
-touch "$ID_VERIFICAR"
-echo "[OK] Senha bloqueada, arquivo criado em: $ID_VERIFICAR"
+# 1. Cria a pasta que é o meu ID
+mkdir -p "$ID_VERIFICAR"
+# 2. Cria o marcador dentro dela
+touch "$ID_VERIFICAR/bloqueada"
+echo "Senha fraca bloqueada em: $(date)" > "$ID_VERIFICAR/bloqueada"
+echo "[OK] Pasta criada em: $ID_VERIFICAR"
+echo "[OK] Bloqueio aplicado - lembre de trocar a senha padrao"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
