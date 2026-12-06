@@ -1,5 +1,6 @@
 #!/bin/sh
 # gerar-readme.sh - Le o cabecalho de cada .sh e monta o README agrupado por CATEGORIA
+# Compativel com: # Categoria: / # CATEGORIA: / # Categoria / # CATEGORIA
 
 echo "# OpenWrt Auto" > README.md
 echo "" >> README.md
@@ -7,25 +8,36 @@ echo "Instalador automatico para OpenWrt. Simples, dinamico e universal." >> REA
 echo "" >> README.md
 echo "Sem lista fixa, sem complicacao. Ele detecta sozinho todos os scripts .sh da pasta e instala um por um." >> README.md
 echo "" >> README.md
-echo "Total de modulos: $(ls instalador-novo/*.sh | grep -v instalar-tudo.sh | wc -l)" >> README.md
+echo "Total de modulos: $(ls instalador-novo/*.sh | grep -v instalar-tudo.sh | grep -v gerar-readme.sh | wc -l)" >> README.md
 echo "" >> README.md
 echo "## Estrutura por Categoria" >> README.md
 echo "" >> README.md
 
-for CAT in $(grep -h '^# CATEGORIA:' instalador-novo/*.sh | cut -d: -f2 | tr -d ' ' | sort -u); do
+# --- Pega categorias sem diferenciar maiuscula/minuscula ---
+# Ordem fixa: Inicial primeiro, Final por ultimo, resto no meio
+for CAT in Inicial $(grep -h -i '^# CATEGORIA:' instalador-novo/*.sh | cut -d: -f2 | tr -d ' ' | sort -u | grep -v -i '^Inicial$' | grep -v -i '^Final$') Final; do
   echo "### $CAT" >> README.md
   echo "" >> README.md
   for F in instalador-novo/*.sh; do
     [ "$(basename $F)" = "instalar-tudo.sh" ] && continue
-    C=$(grep '^# CATEGORIA:' "$F" | cut -d: -f2 | tr -d ' ')
-    if [ "$C" = "$CAT" ]; then
-      DESC=$(grep '^# DESCRICAO:' "$F" | cut -d: -f2-)
+    [ "$(basename $F)" = "gerar-readme.sh" ] && continue
+    C=$(grep -i '^# CATEGORIA:' "$F" | cut -d: -f2 | tr -d ' ')
+    # Compara sem diferenciar maiuscula/minuscula
+    if [ "$(echo "$C" | tr 'a-z' 'A-Z')" = "$(echo "$CAT" | tr 'a-z' 'A-Z')" ]; then
+      DESC=$(grep -i '^# DESCRICAO:' "$F" | cut -d: -f2-)
+      FUNCAO=$(grep -i '^# FUNCAO:' "$F" | cut -d: -f2-)
       echo "- **$(basename $F)** -$DESC" >> README.md
     fi
   done
   echo "" >> README.md
 done
 
+echo "## Como funciona" >> README.md
+echo "" >> README.md
+echo "1. **Inicial-Verificacao-check-inicial.sh** da o start - check de compatibilidade obrigatorio (opkg/apk, ping google.com, NTP, America/Sao_Paulo)" >> README.md
+echo "2. Cada script instala, cria seu ID em /etc/... e passa o bastao pro proximo" >> README.md
+echo "3. **Final-Verificacao-check-final.sh** so e chamado no fim ou se abortar - pergunta se quer reinstalar algum ja concluido" >> README.md
+echo "" >> README.md
 echo "## Instalacao em 1 linha" >> README.md
 echo "" >> README.md
 echo "Cole no terminal do seu OpenWrt:" >> README.md
@@ -44,10 +56,12 @@ echo "1. Crie um .sh novo na pasta instalador-novo/" >> README.md
 echo "2. Coloque no topo dele:" >> README.md
 echo "" >> README.md
 echo "\`\`\`sh" >> README.md
-echo "# NOME: Sua Categoria - Seu Nome" >> README.md
-echo "# CATEGORIA: SuaCategoria" >> README.md
-echo "# SUBCATEGORIA: SuaSub" >> README.md
-echo "# DESCRICAO: O que ele faz" >> README.md
+echo "# Categoria: SuaCategoria" >> README.md
+echo "# Subcategoria: SuaSub" >> README.md
+echo "# Classificacao: Indispensavel" >> README.md
+echo "# Funcao: sua-funcao" >> README.md
+echo "# Arquivo: SuaCategoria-SuaSub-sua-funcao.sh" >> README.md
+echo "# Descricao: O que ele faz" >> README.md
 echo "ID_VERIFICAR=\"/caminho/do/arquivo/que/ele/cria\"" >> README.md
 echo "\`\`\`" >> README.md
 echo "" >> README.md
@@ -59,4 +73,6 @@ echo "## Requisitos" >> README.md
 echo "" >> README.md
 echo "- OpenWrt com acesso a internet" >> README.md
 echo "- opkg ou apk" >> README.md
+echo "- Ping em google.com OK" >> README.md
+echo "- NTP sincronizado e fuso America/Sao_Paulo" >> README.md
 echo "README gerado!"
