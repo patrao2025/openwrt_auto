@@ -5,10 +5,14 @@
 # Classificação: Indispensável
 # FUNÇÃO: backup-config
 # Arquivo: Sistema-Backup-backup-config.sh
-# Descrição: Faz backup da configuração e passa o bastao pro proximo
+# Descrição: Faz backup da config e termina a fila
 # ============================================
 
-AZUL="\033[44m\033[37m"
+# --- ID FISICO: É O ARQUIVO QUE ELE CRIA DE VERDADE ---
+ID_VERIFICAR="/root/backup-config.tar.gz"
+
+# --- AZUL VIVO NOVO ---
+AZUL="\033[104m\033[97m"
 AMARELO="\033[1;33m"
 VERDE="\033[1;32m"
 CIANO="\033[1;36m"
@@ -22,20 +26,20 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - SISTEMA / BACKUP $RESET_COR"
 echo "=================================================="
-echo "Fazendo backup da configuracao..."
+echo "Fazendo backup da config..."
+printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Coloque sua regra aqui. Exemplo:
-# sysupgrade -b "$DIR/backup-config.tar.gz"
-touch "$DIR/backup-config.tar.gz"
-echo "[OK] Backup feito em: $DIR/backup-config.tar.gz"
+# Faz o backup de verdade da config do sistema
+sysupgrade -b "$ID_VERIFICAR"
+echo "[OK] Backup criado em: $ID_VERIFICAR"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
 
-# --- TERMINEI, PASSA O BASTAO PRO PROXIMO ---
-echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
-sh "$(dirname "$0")/instalar-tudo.sh" --proximo
+# --- TERMINEI, ERA O ULTIMO DA FILA ---
+echo "[EU TERMINEI] Todos os 8 instalados!"
+sh "$DIR/instalar-tudo.sh" --fim
 
 printf "%b" "$RESET_COR"
 exit 0
