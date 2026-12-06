@@ -1,4 +1,11 @@
 #!/bin/sh
+
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+. "$SCRIPT_DIR/../lib/check-compatibilidade.sh" || . "$SCRIPT_DIR/lib/check-compatibilidade.sh" || . ./lib/check-compatibilidade.sh
+
+# TRAVA OBRIGATÓRIA: sem passar no checklist, não instala nada
+check_obrigatorio || exit 1
+
 # ============================================
 # Categoria: Rede
 # Subcategoria: LAN
