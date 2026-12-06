@@ -1,12 +1,10 @@
 #!/bin/sh
-# ============================================
-# Categoria: Proteção
-# Subcategoria: Botao RESET
-# Classificação: Indispensável
+# NOME: Protecao - Botao RESET
+# CATEGORIA: Protecao
+# SUBCATEGORIA: BotaoRESET
+# DESCRICAO: Protege o botão RESET contra reset acidental
 # FUNÇÃO: handler-botao-reset
-# Arquivo: Protecao-BotaoRESET-handler-botao-reset.sh
-# Descrição: Protege botao RESET e passa o bastao pro proximo
-# ============================================
+# Classificação: Indispensável
 
 # --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
 ID_VERIFICAR="/etc/protecao-botao-reset"
@@ -30,9 +28,7 @@ echo "Protegendo botao RESET..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# 1. Cria a pasta que é o meu ID
 mkdir -p "$ID_VERIFICAR"
-# 2. Cria o handler de verdade dentro dela e no lugar do sistema
 cat > "$ID_VERIFICAR/reset" <<'EOF'
 #!/bin/sh
 # Botao RESET protegido: nao reseta mais sozinho
