@@ -26,19 +26,75 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - REDE / WIFI $RESET_COR"
 echo "=================================================="
-echo "Configurando WiFi..."
+echo "Verificando se tem WiFi..."
 printf "%b" "$RESET_COR"
 
+# --- DETECTA SE TEM SUPORTE A WIFI ---
+# 1. Tem pasta de radio no sistema?
+# 2. Tem arquivo wireless?
+# 3. Tem radio configurado no uci?
+TEM_WIFI=0
+
+if [ -d "/sys/class/ieee80211" ]; then
+  TEM_WIFI=1
+fi
+
+if [ -f "$ID_VERIFICAR" ]; then
+  if uci show wireless 2>/dev/null | grep -q "radio"; then
+    TEM_WIFI=1
+  fi
+fi
+
+# Se nao tem WiFi, pula pro proximo sem perguntar nada
+if [ "$TEM_WIFI" = "0" ]; then
+  echo ""
+  echo "$AMARELO [PULAR] Este aparelho nao tem WiFi. Pulando... $RESET_COR"
+  echo "[OK] Sem WiFi, nada para configurar"
+  echo ""
+  echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
+  echo "[EU TERMINEI] Agora voce assume: proximo da fila!"
+  sh "$DIR/instalar-tudo.sh" --proximo
+  printf "%b" "$RESET_COR"
+  exit 0
+fi
+
+echo "[OK] WiFi detectado, continuando..."
+
+# --- PERGUNTA PRO USUARIO QUAL É A REDE PREFERIDA DELE ---
+echo ""
+echo "$CIANO Qual vai ser sua rede WiFi? $RESET_COR"
+echo ""
+printf "Digite o nome da rede WiFi [padrao: MinhaRede]: "
+read NOME_WIFI
+if [ -z "$NOME_WIFI" ]; then
+  NOME_WIFI="MinhaRede"
+fi
+
+printf "Digite a senha do WiFi [padrao: senha12345]: "
+read SENHA_WIFI
+if [ -z "$SENHA_WIFI" ]; then
+  SENHA_WIFI="senha12345"
+fi
+
+echo ""
+echo "Voce escolheu: Rede=$NOME_WIFI"
+echo "Confirmar? [s/n, padrao: s]: "
+read CONFIRMA
+if [ "$CONFIRMA" = "n" ] || [ "$CONFIRMA" = "N" ]; then
+  echo "Cancelado pelo usuario. Mantendo configuracao atual."
+  exit 0
+fi
+
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Configura o WiFi de verdade no arquivo do sistema
 uci set wireless.radio0.disabled='0'
 uci set wireless.default_radio0.disabled='0'
-uci set wireless.default_radio0.ssid='MinhaRede'
+uci set wireless.default_radio0.ssid="$NOME_WIFI"
 uci set wireless.default_radio0.encryption='psk2'
-uci set wireless.default_radio0.key='senha12345'
+uci set wireless.default_radio0.key="$SENHA_WIFI"
 uci commit wireless
 wifi reload
 echo "[OK] WiFi configurado em: $ID_VERIFICAR"
+echo "[OK] Rede escolhida pelo usuario: $NOME_WIFI"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
