@@ -1,15 +1,16 @@
 #!/bin/sh
 # ============================================
-# Categoria: Logs
-# Subcategoria: Acesso
-# Classificação: Indispensável
+# NOME: Logs - Acesso
+# CATEGORIA: Logs
+# SUBCATEGORIA: Acesso
+# DESCRICAO: Registra quem acessou o roteador
 # FUNÇÃO: registro-acessos
+# Classificação: Indispensável
 # Arquivo: Logs-Acesso-registro-acessos.sh
-# Descrição: Cria pasta de logs de acesso e passa o bastao pro proximo
 # ============================================
 
-# --- ID FISICO: É A PASTA QUE ELE CRIA NA MEMORIA ---
-ID_VERIFICAR="/var/log/acessos"
+# --- ID FISICO CORRIGIDO: É A PASTA, NÃO É ARQUIVO SOLTO ---
+ID_VERIFICAR="/etc/logs-acesso"
 
 # --- AZUL VIVO NOVO ---
 AZUL="\033[104m\033[97m"
@@ -26,14 +27,21 @@ clear
 echo "=================================================="
 echo "$AMARELO INSTALACAO - LOGS / ACESSO $RESET_COR"
 echo "=================================================="
-echo "Criando pasta de logs de acesso..."
+echo "Registrando acessos..."
 printf "%b" "$RESET_COR"
 
 # --- MEU TRABALHO DE VERDADE: SO ISSO ---
-# Cria a pasta fisica na memoria que é o meu ID
+# 1. Cria a pasta que é o meu ID
 mkdir -p "$ID_VERIFICAR"
-touch "$ID_VERIFICAR/acessos.log"
+# 2. Cria o arquivo de log dentro dela
+touch "$ID_VERIFICAR/acesso.log"
+echo "$(date) - Log de acesso criado" >> "$ID_VERIFICAR/acesso.log"
+# 3. Mantem compatibilidade com o caminho antigo
+mkdir -p /var/log
+touch /var/log/acesso
+echo "$(date) - Log de acesso criado" >> /var/log/acesso
 echo "[OK] Pasta criada em: $ID_VERIFICAR"
+echo "[OK] Log criado em: $ID_VERIFICAR/acesso.log"
 
 echo ""
 echo "$VERDE [EU TERMINEI] Meu trabalho acabou! $RESET_COR"
